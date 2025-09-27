@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Guess Game</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(to right, #74ebd5, #ACB6E5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        color: #333;
+    }
+    .container {
+        background: #fff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+    }
+    h1 {
+        margin-bottom: 10px;
+        color: #4a148c;
+    }
+    #word {
+        font-size: 2rem;
+        letter-spacing: 10px;
+        margin: 20px 0;
+    }
+    input {
+        padding: 10px;
+        font-size: 1rem;
+        border-radius: 5px;
+        border: 2px solid #4a148c;
+        width: 60px;
+        text-align: center;
+    }
+    button {
+        padding: 10px 20px;
+        font-size: 1rem;
+        border: none;
+        background-color: #4a148c;
+        color: #fff;
+        border-radius: 10px;
+        margin-left: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    button:hover {
+        background-color: #7b1fa2;
+    }
+    #message {
+        margin: 15px 0;
+        font-size: 1.2rem;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎯 Word Guess Game</h1>
+    <div id="word">_ _ _ _ _</div>
+    <input type="text" id="letterInput" maxlength="1">
+    <button onclick="guessLetter()">Guess</button>
+    <div id="message"></div>
+    <div>Attempts left: <span id="attempts">6</span></div>
+</div>
+
+<!-- Sounds -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+<audio id="loseSound" src="https://www.soundjay.com/misc/sounds/fail-buzzer-01.mp3"></audio>
+
+<script>
+const words = [
+    "python", "coding", "computer", "science", "keyboard",
+    "program", "function", "variable", "random", "logic",
+    "banana", "tiger", "rocket", "pizza", "wizard",
+    "galaxy", "mountain", "ocean", "forest", "butterfly",
+    "lamp", "rainbow", "chocolate", "pencil", "notebook",
+    "guitar", "soccer", "elephant", "diamond", "castle",
+    "robot", "train", "river", "sunflower", "magic"
+];
+
+let secretWord = words[Math.floor(Math.random() * words.length)];
+let guessed = Array(secretWord.length).fill("_");
+let attempts = 6;
+let guessedLetters = [];
+
+document.getElementById("word").textContent = guessed.join(" ");
+
+function guessLetter() {
+    const input = document.getElementById("letterInput");
+    const letter = input.value.toLowerCase();
+    const message = document.getElementById("message");
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+    const loseSound = document.getElementById("loseSound");
+
+    input.value = "";
+
+    if (!letter.match(/[a-z]/) || letter.length !== 1) {
+        message.textContent = "❌ Enter a single letter!";
+        return;
+    }
+
+    if (guessedLetters.includes(letter)) {
+        message.textContent = "⚠️ You already guessed that!";
+        return;
+    }
+
+    guessedLetters.push(letter);
+
+    if (secretWord.includes(letter)) {
+        message.textContent = "✅ Correct!";
+        correctSound.play();
+        for (let i = 0; i < secretWord.length; i++) {
+            if (secretWord[i] === letter) {
+                guessed[i] = letter;
+            }
+        }
+    } else {
+        attempts--;
+        message.textContent = "❌ Wrong guess!";
+        wrongSound.play();
+        document.getElementById("attempts").textContent = attempts;
+    }
+
+    document.getElementById("word").textContent = guessed.join(" ");
+
+    if (!guessed.includes("_")) {
+        message.textContent = `🎉 You guessed it! The word was '${secretWord}'`;
+        input.disabled = true;
+    } else if (attempts === 0) {
+        message.textContent = `😢 Out of attempts! The word was '${secretWord}'`;
+        input.disabled = true;
+        loseSound.play();  // Play losing sound
+    }
+}
+</script>
+
+</body>
+</html>
