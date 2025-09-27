@@ -48,7 +48,7 @@
         background-color: #4a148c;
         color: #fff;
         border-radius: 10px;
-        margin-left: 10px;
+        margin: 10px 5px;
         cursor: pointer;
         transition: 0.3s;
     }
@@ -68,6 +68,7 @@
     <div id="word">_ _ _ _ _</div>
     <input type="text" id="letterInput" maxlength="1">
     <button onclick="guessLetter()">Guess</button>
+    <button onclick="resetGame()">🔄 Reset</button>
     <div id="message"></div>
     <div>Attempts left: <span id="attempts">6</span></div>
 </div>
@@ -88,12 +89,22 @@ const words = [
     "robot", "train", "river", "sunflower", "magic"
 ];
 
-let secretWord = words[Math.floor(Math.random() * words.length)];
-let guessed = Array(secretWord.length).fill("_");
-let attempts = 6;
-let guessedLetters = [];
+let secretWord;
+let guessed;
+let attempts;
+let guessedLetters;
 
-document.getElementById("word").textContent = guessed.join(" ");
+function startGame() {
+    secretWord = words[Math.floor(Math.random() * words.length)];
+    guessed = Array(secretWord.length).fill("_");
+    attempts = 6;
+    guessedLetters = [];
+    document.getElementById("word").textContent = guessed.join(" ");
+    document.getElementById("attempts").textContent = attempts;
+    document.getElementById("message").textContent = "";
+    document.getElementById("letterInput").disabled = false;
+    document.getElementById("letterInput").value = "";
+}
 
 function guessLetter() {
     const input = document.getElementById("letterInput");
@@ -140,9 +151,16 @@ function guessLetter() {
     } else if (attempts === 0) {
         message.textContent = `😢 Out of attempts! The word was '${secretWord}'`;
         input.disabled = true;
-        loseSound.play();  // Play losing sound
+        loseSound.play();
     }
 }
+
+function resetGame() {
+    startGame();
+}
+
+// Start game on page load
+startGame();
 </script>
 
 </body>
